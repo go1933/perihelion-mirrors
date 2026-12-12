@@ -1,0 +1,42 @@
+/* Perihelion Mirrors page shell: the canvas is the whole observatory. */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #070c24;
+  color: #f4ead2;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#observatory {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background:
+    radial-gradient(1100px 520px at 50% -10%, rgba(232, 179, 75, 0.16), transparent 60%),
+    radial-gradient(900px 600px at 85% 110%, rgba(111, 231, 255, 0.12), transparent 60%),
+    #070c24;
+}
+
+#stage {
+  width: min(1280px, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 2px solid rgba(232, 179, 75, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+
+#fallback {
+  max-width: 900px;
+  text-align: center;
+  color: #8fa3dd;
+  font-size: 14px;
+  line-height: 1.5;
+}
