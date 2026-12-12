@@ -139,6 +139,9 @@ function finishChamber() {
 }
 
 function stepTo(x, y) {
+  // One step only: a click on a far floor tile walks there by path, it
+  // never teleports across walls or a shut gate.
+  if (Math.abs(x - state.player.x) + Math.abs(y - state.player.y) !== 1) return false;
   if (!isWalkable(state.world, x, y, state.gatesOpen)) {
     playSound('bump', state.muted);
     const tile = state.world.grid[y]?.[x];
@@ -169,6 +172,7 @@ function stepTo(x, y) {
 }
 
 function rotateMirror(mirror) {
+  state.path = [];
   mirror.angle = mirror.angle === '/' ? '\\' : '/';
   mirror.spin = -Math.PI / 2;
   state.rotations++;
@@ -204,6 +208,10 @@ const KEY_DIRS = {
 };
 
 window.addEventListener('keydown', (event) => {
+  if (event.repeat && (event.code === 'Space' || event.code === 'KeyQ' || event.code === 'KeyE')) {
+    event.preventDefault();
+    return;
+  }
   if (KEY_DIRS[event.code]) event.preventDefault();
   if (event.code === 'KeyM') {
     state.muted = !state.muted;
@@ -276,9 +284,11 @@ canvas.addEventListener('click', (event) => {
     }
     return;
   }
+  if (gx === state.player.x && gy === state.player.y) return;
   const path = findPath(state.world, state.player, { x: gx, y: gy }, state.gatesOpen);
   if (path.length > 0) state.path = path;
-  else stepTo(gx, gy);
+  else if (Math.abs(gx - state.player.x) + Math.abs(gy - state.player.y) === 1) stepTo(gx, gy);
+  else state.message = 'No open route there yet — the maze (or a shut gate) is in the way.';
 });
 
 // Staged, deterministic states for the maker's screenshots (?shot=...).
@@ -336,7 +346,7 @@ function stageShot(name) {
 
 loadLevel(0);
 const shot = new URLSearchParams(window.location.search).get('shot');
-if (shot) stageShot(shot);
+if (['first', 'cover', 'perihelion', 'win'].includes(shot)) stageShot(shot);
 window.__perihelion = state;
 
 let last = performance.now();
