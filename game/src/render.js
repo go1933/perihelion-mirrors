@@ -581,7 +581,8 @@ function drawOverlay(ctx, state) {
       'and the gates — and the telescope dome — will open.',
       '',
       'WASD / arrows walk · SPACE or click rotates a mirror',
-      'Click a tile to walk there · collect the star charts',
+      'Five chambers · keys 1–5 jump to a chamber · S/A/B/C grades',
+      state.best > 0 ? `Best score so far: ${state.best}` : 'Collect every star chart for an S grade',
     ];
     lines.forEach((line, i) => ctx.fillText(line, 640, y + 128 + i * 30));
     ctx.fillStyle = '#8dffb0';
@@ -597,7 +598,7 @@ function drawOverlay(ctx, state) {
     ctx.fillText(`mirror turns ${state.rotations} (par ${state.level.parRotations})  ·  charts ${state.chartsGot}/${state.world.charts.length}`, 640, y + 178);
     ctx.fillStyle = GOLD;
     ctx.font = '700 30px Georgia, serif';
-    ctx.fillText(`Score ${state.score}`, 640, y + 238);
+    ctx.fillText(`Score ${state.score}  ·  grade ${state.lastGrade || '—'}`, 640, y + 238);
     ctx.fillStyle = '#8dffb0';
     ctx.font = '700 22px Georgia, serif';
     ctx.fillText('Press ENTER for the next chamber', 640, y + h - 44);
@@ -609,7 +610,7 @@ function drawOverlay(ctx, state) {
     ctx.font = '20px Georgia, serif';
     ctx.fillText('Every receiver lit. The telescope finds its star.', 640, y + 138);
     ctx.fillText(`Total time ${formatTime(state.totalTime)}  ·  moves ${state.totalMoves}  ·  mirror turns ${state.totalRotations}`, 640, y + 182);
-    ctx.fillText(`Star charts ${state.totalCharts}  ·  chambers 3/3`, 640, y + 220);
+    ctx.fillText(`Star charts ${state.totalCharts}  ·  chambers ${state.levelCount}/${state.levelCount}  ·  final grade ${state.lastGrade || '—'}`, 640, y + 220);
     ctx.fillStyle = '#8dffb0';
     ctx.font = '700 34px Georgia, serif';
     ctx.fillText(`Final score ${state.score}`, 640, y + 282);

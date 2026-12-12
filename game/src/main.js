@@ -34,6 +34,9 @@ const state = {
   totalRotations: 0,
   totalCharts: 0,
   message: '',
+  lastGrade: '',
+  levelCount: LEVELS.length,
+  best: 0,
   muted: false,
   frozen: false,
   particles: [],
@@ -123,8 +126,24 @@ function findNearMirror() {
     mirrorAt(state.world, x, y + 1) || mirrorAt(state.world, x, y - 1);
 }
 
+function gradeChamber() {
+  let points = 0;
+  if (state.rotations <= state.level.parRotations) points += 2;
+  else if (state.rotations <= state.level.parRotations + 2) points += 1;
+  if (state.time <= state.level.parSeconds) points += 2;
+  else if (state.time <= state.level.parSeconds * 1.5) points += 1;
+  if (state.chartsGot === state.world.charts.length) points += 2;
+  else if (state.chartsGot >= Math.ceil(state.world.charts.length / 2)) points += 1;
+  return points >= 6 ? 'S' : points >= 4 ? 'A' : points >= 2 ? 'B' : 'C';
+}
+
 function finishChamber() {
   updateScore();
+  state.lastGrade = gradeChamber();
+  if (state.score > state.best) {
+    state.best = state.score;
+    try { localStorage.setItem('perihelion-best', String(state.best)); } catch { /* private mode */ }
+  }
   state.totalTime += state.time;
   state.totalMoves += state.moves;
   state.totalRotations += state.rotations;
@@ -184,13 +203,13 @@ function rotateMirror(mirror) {
   }
 }
 
-function startRun() {
+function startRun(fromChamber = 0) {
   state.bankedScore = 0;
   state.totalTime = 0;
   state.totalMoves = 0;
   state.totalRotations = 0;
   state.totalCharts = 0;
-  loadLevel(0);
+  loadLevel(fromChamber);
   state.mode = 'play';
 }
 
@@ -219,6 +238,10 @@ window.addEventListener('keydown', (event) => {
   }
   if (state.mode === 'title' && (event.code === 'Enter' || event.code === 'Space')) {
     startRun();
+    return;
+  }
+  if (state.mode === 'title' && /^Digit[1-5]$/.test(event.code)) {
+    startRun(Number(event.code.slice(5)) - 1);
     return;
   }
   if (state.mode === 'clear' && event.code === 'Enter') {
@@ -323,19 +346,20 @@ function stageShot(name) {
     state.world.charts[3].taken = true;
     state.bankedScore = 1180;
     state.message = 'Prism splits the beam — both receivers LIT, gates OPEN. Reach the EXIT dome!';
-  } else if (name === 'perihelion' || name === 'win') {
-    loadLevel(2);
-    solve(['/', '\\', '/']);
-    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [3, 9]]);
-    state.time = 146; state.moves = 58; state.rotations = 3; state.chartsGot = 3;
-    state.world.charts.forEach((chart, i) => { chart.taken = i < 3; });
-    state.bankedScore = 2410;
-    state.message = 'Three mirrors, one prism — every receiver LIT. The dome is open!';
+  } else if (name === 'grand' || name === 'win') {
+    loadLevel(4);
+    solve(['/', '\\', '/', '\\', '/']);
+    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [5, 8], [7, 8], [7, 9]]);
+    state.time = 231; state.moves = 96; state.rotations = 5; state.chartsGot = 4;
+    state.world.charts.forEach((chart, i) => { chart.taken = i < 4; });
+    state.bankedScore = 3980;
+    state.lastGrade = 'S';
+    state.message = 'Five mirrors, four receivers LIT — the Grand Perihelion dome is open!';
     if (name === 'win') {
-      state.totalTime = 262;
-      state.totalMoves = 109;
-      state.totalRotations = 6;
-      state.totalCharts = 7;
+      state.totalTime = 612;
+      state.totalMoves = 238;
+      state.totalRotations = 15;
+      state.totalCharts = 19;
       state.mode = 'win';
     }
   }
@@ -344,9 +368,10 @@ function stageShot(name) {
   updateScore();
 }
 
+try { state.best = Number(localStorage.getItem('perihelion-best')) || 0; } catch { state.best = 0; }
 loadLevel(0);
 const shot = new URLSearchParams(window.location.search).get('shot');
-if (['first', 'cover', 'perihelion', 'win'].includes(shot)) stageShot(shot);
+if (['first', 'cover', 'grand', 'win'].includes(shot)) stageShot(shot);
 window.__perihelion = state;
 
 let last = performance.now();

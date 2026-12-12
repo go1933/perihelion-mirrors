@@ -8,12 +8,16 @@
 Walk the brass corridors, rotate the mirrors to bend the star-lamp beam
 onto every receiver (a prism splits it in the later chambers), open the
 brass gates, collect star charts, and reach the telescope-dome EXIT.
-Three chambers, a star-map that fills gold as you walk, a timed and
-counted run (time, moves, mirror turns, charts, score), synthesized
-chimes, and no network requests: the game is static files under `game/`.
+Five chambers of rising depth — from one mirror in First Light to five
+mirrors and four receivers in the Grand Perihelion, every chamber with a
+unique beam solution at par — a star-map that fills gold as you walk, a
+timed and counted run (time, moves, mirror turns, charts, score),
+S/A/B/C chamber grades, a persistent best score, synthesized chimes,
+and no network requests: the game is static files under `game/`.
 
 Controls: WASD / arrows walk · SPACE or click rotates a mirror ·
-click a floor tile to walk there · R restart · P pause · M mute.
+click a floor tile to walk there · keys 1–5 jump to a chamber on the
+title screen · R restart · P pause · M mute.
 
 ## Run it
 

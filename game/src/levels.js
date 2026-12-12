@@ -1,4 +1,4 @@
-// The three observatory chambers of Perihelion Mirrors.
+// The five observatory chambers of Perihelion Mirrors.
 // Map legend: # brass wall, . floor, P astronomer, S star-lamp emitter,
 // m rotating mirror, Y prism splitter, R light receiver, G brass gate,
 // * star chart, E telescope-dome exit (sealed until every receiver is lit).
@@ -10,6 +10,7 @@ export const LEVELS = [
     parSeconds: 45,
     emitterDir: 'E',
     mirrorAngles: ['\\'],
+    solutionAngles: ['/'],
     rows: [
       '###############',
       '#P..R.#...*..##',
@@ -29,6 +30,7 @@ export const LEVELS = [
     parSeconds: 90,
     emitterDir: 'E',
     mirrorAngles: ['\\', '\\'],
+    solutionAngles: ['/', '/'],
     rows: [
       '#################',
       '#P....#....*....#',
@@ -50,6 +52,7 @@ export const LEVELS = [
     parSeconds: 150,
     emitterDir: 'E',
     mirrorAngles: ['\\', '/', '\\'],
+    solutionAngles: ['/', '\\', '/'],
     rows: [
       '###################',
       '#P....#....##.*...#',
@@ -61,6 +64,48 @@ export const LEVELS = [
       '#..#..#.....#.....#',
       '#..#..#...R.#..R..#',
       '#S..m.....#....GE.#',
+      '###################',
+    ],
+  },
+  {
+    name: 'Chamber IV — The Long Beam',
+    hint: 'Four mirrors, one prism, three receivers. Every mirror must turn.',
+    parRotations: 4,
+    parSeconds: 180,
+    emitterDir: 'E',
+    mirrorAngles: ['\\', '/', '\\', '/'],
+    rows: [
+      '###################',
+      '#P.*...........*#.#',
+      '#....m...Y...m..#.#',
+      '#..#...#........#.#',
+      '#..........#..*.#.#',
+      '#S...m...R......#.#',
+      '#............R..#.#',
+      '#.*...#.........#.#',
+      '#........m.....R#.#',
+      '#......*....#...GE#',
+      '###################',
+    ],
+  },
+  {
+    name: 'Chamber V — Grand Perihelion',
+    hint: 'Five mirrors guard four receivers. Bend the beam around the whole dome.',
+    parRotations: 5,
+    parSeconds: 240,
+    emitterDir: 'E',
+    mirrorAngles: ['\\', '/', '\\', '/', '\\'],
+    rows: [
+      '###################',
+      '#P.....*........GE#',
+      '#...............#.#',
+      '#.*.m...Y.R.m...#.#',
+      '#...............#.#',
+      '#.#........*.#.R#.#',
+      '#.....#.R.......#.#',
+      '#.*...#.....R.*.#.#',
+      '#.........#.....#.#',
+      '#S..m.*.m......m#.#',
       '###################',
     ],
   },
