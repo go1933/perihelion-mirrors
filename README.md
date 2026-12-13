@@ -10,21 +10,21 @@ onto every receiver (a prism splits it in the later chambers), open the
 brass gates, collect star charts, and reach the telescope-dome EXIT.
 Five chambers of rising depth — from one mirror in First Light to five
 mirrors and four receivers in the Grand Perihelion, every chamber with a
-unique beam solution at par — a star-map that fills gold as you walk, a
-timed and counted run (time, moves, mirror turns, charts, score),
-S/A/B/C chamber grades, a persistent best score, synthesized chimes,
-and no network requests: the game is static files under `game/`.
+unique beam solution at par — a gold trail that fills behind you as you
+walk, a timed and counted run (time, moves, mirror turns, charts,
+score), S/A/B/C chamber grades, a persistent best score, synthesized
+chimes, and no network requests: the game is static files under `game/`.
 
 Controls: WASD / arrows walk · SPACE or click rotates a mirror ·
 click a floor tile to walk there · keys 1–5 jump to a chamber on the
 title screen · R restart · P pause · M mute.
 
-The loop reads in three steps, on the title screen and in the side
-panel: **1 WALK** the maze, **2 ROTATE MIRRORS** to bend the beam,
-**3 LIGHT ALL → EXIT**. A banner over the maze always shows lit
-progress (`LIGHT THE RECEIVERS ◆◆◇ 2/3`), unlit receivers are marked
-LIGHT ME, and the EXIT dome carries a beacon column so the goal
-reads at thumbnail size.
+The loop reads in three steps on the title screen: **1 WALK** the maze,
+**2 ROTATE MIRRORS** to bend the beam, **3 LIGHT ALL → EXIT**. The maze
+is full-bleed under one thin HUD strip that always shows lit progress
+(`LIGHT THE RECEIVERS ◆◆◇ 2/3`); unlit receivers are marked LIGHT ME,
+and the EXIT dome carries a beacon column so the goal reads at
+thumbnail size.
 
 Screenshots are real renders of the game code at staged, deterministic
 positions (`?shot=cover|first|grand|win` in `game/src/main.js`):

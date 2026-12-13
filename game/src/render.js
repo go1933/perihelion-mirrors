@@ -1,11 +1,10 @@
 // Canvas rendering for Perihelion Mirrors: the observatory, the beam,
-// the astronomer, the filling star-map, and every HUD readout.
-// One 1280x720 stage; the maze fills the left, the map and objectives
-// the right, so a single screenshot reads as a complete maze game.
+// and the astronomer. One 1280x720 stage, full-bleed: the maze itself
+// fills the frame under a single thin HUD strip, so YOU, the beam, the
+// receivers and the EXIT read at thumbnail size with nothing competing.
 
 export const STAGE = { width: 1280, height: 720 };
-const MAZE_BOX = { x: 24, y: 88, w: 884, h: 552 };
-const PANEL = { x: 928, y: 88, w: 328, h: 552 };
+const MAZE_BOX = { x: 0, y: 44, w: 1280, h: 676 };
 
 const INK = '#f4ead2';
 const GOLD = '#e8b34b';
@@ -78,38 +77,42 @@ function drawBackground(ctx, now) {
   ctx.stroke();
 }
 
-function drawHudChip(ctx, x, label, value, accent) {
-  roundRect(ctx, x, 14, 118, 48, 10);
-  ctx.fillStyle = 'rgba(10,16,44,0.82)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(232,179,75,0.45)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.fillStyle = accent;
-  ctx.font = '700 11px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, x + 59, 32);
-  ctx.fillStyle = INK;
-  ctx.font = '700 24px Georgia, serif';
-  ctx.fillText(value, x + 59, 55);
-}
-
 function drawTopBar(ctx, state) {
+  ctx.fillStyle = 'rgba(7,11,34,0.94)';
+  ctx.fillRect(0, 0, STAGE.width, 44);
+  ctx.strokeStyle = 'rgba(232,179,75,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 44);
+  ctx.lineTo(STAGE.width, 44);
+  ctx.stroke();
   ctx.textAlign = 'left';
   ctx.fillStyle = GOLD;
-  ctx.font = '700 27px Georgia, serif';
-  ctx.fillText('PERIHELION MIRRORS', 24, 40);
-  ctx.fillStyle = '#b9c6ee';
-  ctx.font = 'italic 15px Georgia, serif';
-  ctx.fillText(state.level.name, 25, 63);
-  const chips = [
-    ['TIME', formatTime(state.time), CYAN],
-    ['MOVES', String(state.moves), INK],
-    ['MIRROR TURNS', String(state.rotations), GOLD],
-    ['STAR CHARTS', `${state.chartsGot}/${state.world.charts.length}`, '#ffd97a'],
-    ['SCORE', String(state.score), '#8dffb0'],
-  ];
-  chips.forEach(([label, value, accent], i) => drawHudChip(ctx, 640 + i * 124, label, value, accent));
+  ctx.font = '700 21px Georgia, serif';
+  ctx.fillText('PERIHELION MIRRORS', 18, 29);
+  // Objective, centre: lit progress is the one readout that matters.
+  const lit = state.beam.litCount;
+  const total = state.world.receivers.length;
+  const label = state.gatesOpen
+    ? 'ALL LIT — RUN TO THE EXIT!'
+    : `LIGHT THE RECEIVERS  ${'◆'.repeat(lit)}${'◇'.repeat(total - lit)}  ${lit}/${total}`;
+  ctx.font = '700 20px Georgia, serif';
+  const w = ctx.measureText(label).width + 36;
+  roundRect(ctx, (STAGE.width - w) / 2, 6, w, 32, 16);
+  ctx.fillStyle = state.gatesOpen ? 'rgba(10,61,36,0.95)' : 'rgba(28,22,64,0.95)';
+  ctx.fill();
+  ctx.strokeStyle = state.gatesOpen ? '#7dffb8' : GOLD;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = state.gatesOpen ? '#baffd6' : '#ffe9a8';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, STAGE.width / 2, 29);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = INK;
+  ctx.font = '700 17px Georgia, serif';
+  ctx.fillText(
+    `${formatTime(state.time)}  ·  ★ ${state.chartsGot}/${state.world.charts.length}  ·  ${state.score}`,
+    STAGE.width - 18, 29);
 }
 
 function drawFloorAndWalls(ctx, state, geo) {
@@ -122,12 +125,12 @@ function drawFloorAndWalls(ctx, state, geo) {
       const tile = world.grid[y][x];
       if (tile === '#') {
         const grad = ctx.createLinearGradient(px, py, px, py + cell);
-        grad.addColorStop(0, '#54401e');
-        grad.addColorStop(0.5, '#40300f');
-        grad.addColorStop(1, '#2c2009');
+        grad.addColorStop(0, '#3d2c56');
+        grad.addColorStop(0.5, '#2c1f42');
+        grad.addColorStop(1, '#1d1430');
         ctx.fillStyle = grad;
         ctx.fillRect(px, py, cell, cell);
-        ctx.strokeStyle = 'rgba(255,214,140,0.28)';
+        ctx.strokeStyle = 'rgba(232,179,75,0.55)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 2.5, py + 2.5, cell - 5, cell - 5);
         ctx.fillStyle = 'rgba(255,230,170,0.75)';
@@ -137,10 +140,10 @@ function drawFloorAndWalls(ctx, state, geo) {
           ctx.fill();
         }
       } else {
-        ctx.fillStyle = (x + y) % 2 === 0 ? '#21377c' : '#1a2c66';
+        ctx.fillStyle = (x + y) % 2 === 0 ? '#33549f' : '#2a478c';
         ctx.fillRect(px, py, cell, cell);
         if (state.visited.has(`${x},${y}`)) {
-          ctx.fillStyle = 'rgba(255,200,80,0.30)';
+          ctx.fillStyle = 'rgba(255,190,80,0.16)';
           ctx.fillRect(px, py, cell, cell);
         }
         ctx.strokeStyle = 'rgba(111,231,255,0.10)';
@@ -482,115 +485,20 @@ function drawParticles(ctx, state, geo) {
   ctx.globalAlpha = 1;
 }
 
-function drawMinimap(ctx, state, x, y, w, h) {
-  const { world } = state;
-  const cell = Math.min(w / world.width, h / world.height);
-  const ox = x + (w - cell * world.width) / 2;
-  const oy = y + (h - cell * world.height) / 2;
-  for (let gy = 0; gy < world.height; gy++) {
-    for (let gx = 0; gx < world.width; gx++) {
-      const seen = state.visited.has(`${gx},${gy}`);
-      const tile = world.grid[gy][gx];
-      if (tile === '#') ctx.fillStyle = seen ? '#8a6224' : '#2a3468';
-      else ctx.fillStyle = seen ? '#3d5aa8' : '#141f4a';
-      ctx.fillRect(ox + gx * cell, oy + gy * cell, cell - 0.5, cell - 0.5);
-    }
-  }
-  const dot = (gx, gy, color, r) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(ox + (gx + 0.5) * cell, oy + (gy + 0.5) * cell, r, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  for (const receiver of world.receivers) dot(receiver.x, receiver.y, receiver.lit ? '#5fe3a1' : '#93a5d8', cell * 0.3);
-  dot(world.exit.x, world.exit.y, state.gatesOpen ? '#7dffb8' : '#aab6dd', cell * 0.34);
-  dot(state.player.x, state.player.y, '#ffffff', cell * 0.32);
-  ctx.strokeStyle = 'rgba(232,179,75,0.5)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(ox - 3, oy - 3, cell * world.width + 6, cell * world.height + 6);
-}
 
-function drawSidePanel(ctx, state) {
-  roundRect(ctx, PANEL.x, PANEL.y, PANEL.w, PANEL.h, 14);
-  ctx.fillStyle = 'rgba(9,14,40,0.86)';
+function drawMessageToast(ctx, state) {
+  if (!state.message) return;
+  ctx.font = '600 15px Georgia, serif';
+  const w = Math.min(STAGE.width - 40, ctx.measureText(state.message).width + 36);
+  roundRect(ctx, (STAGE.width - w) / 2, STAGE.height - 38, w, 30, 15);
+  ctx.fillStyle = 'rgba(7,11,34,0.88)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(232,179,75,0.5)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  const x = PANEL.x + 18;
-  ctx.textAlign = 'left';
-  ctx.fillStyle = GOLD;
-  ctx.font = '700 16px Georgia, serif';
-  ctx.fillText('STAR-MAP — fills as you walk', x, PANEL.y + 30);
-  drawMinimap(ctx, state, x, PANEL.y + 42, PANEL.w - 36, 196);
-  const explored = Math.round((state.visited.size / (state.world.width * state.world.height)) * 100);
-  ctx.fillStyle = '#b9c6ee';
-  ctx.font = '13px Georgia, serif';
-  ctx.fillText(`Explored ${explored}%  ·  gold trail = your route`, x, PANEL.y + 262);
-
-  ctx.fillStyle = GOLD;
-  ctx.font = '700 16px Georgia, serif';
-  ctx.fillText('OBJECTIVE', x, PANEL.y + 294);
-  const lit = state.beam.litCount;
-  const total = state.world.receivers.length;
-  const lines = [
-    [lit === total, `Light every receiver  (${lit}/${total} lit)`],
-    [state.gatesOpen, state.gatesOpen ? 'Brass gates are OPEN' : 'Gates open when all receivers light'],
-    [state.gatesOpen, state.gatesOpen ? 'Reach the EXIT dome →' : 'EXIT dome is sealed 🔒'],
-    [state.chartsGot === state.world.charts.length, `Collect star charts  (${state.chartsGot}/${state.world.charts.length})`],
-  ];
-  ctx.font = '15px Georgia, serif';
-  lines.forEach(([done, text], i) => {
-    ctx.fillStyle = done ? '#8dffb0' : '#d7def5';
-    ctx.fillText(`${done ? '✓' : '○'}  ${text}`, x, PANEL.y + 320 + i * 24);
-  });
-
-  ctx.fillStyle = GOLD;
-  ctx.font = '700 16px Georgia, serif';
-  ctx.fillText('HOW TO PLAY — 3 STEPS', x, PANEL.y + 436);
-  const steps = [
-    ['1', 'WALK', 'WASD / arrows / click'],
-    ['2', 'ROTATE MIRRORS', 'SPACE or click a mirror'],
-    ['3', 'LIGHT ALL → EXIT', 'beam opens the dome'],
-  ];
-  steps.forEach(([num, head, sub], i) => {
-    const sy = PANEL.y + 452 + i * 34;
-    ctx.fillStyle = GOLD;
-    ctx.beginPath();
-    ctx.arc(x + 13, sy - 6, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#241a08';
-    ctx.font = '700 16px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(num, x + 13, sy);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 16px Georgia, serif';
-    ctx.fillText(head, x + 36, sy - 2);
-    ctx.fillStyle = '#b9c6ee';
-    ctx.font = '12.5px Georgia, serif';
-    ctx.fillText(sub, x + 36, sy + 13);
-  });
-  ctx.fillStyle = '#8fa3dd';
-  ctx.font = 'italic 13px Georgia, serif';
-  ctx.fillText(`Par: ${state.level.parRotations} turn${state.level.parRotations === 1 ? '' : 's'} · ${formatTime(state.level.parSeconds)}`, x, PANEL.y + 414);
-}
-
-function drawBottomBar(ctx, state) {
-  roundRect(ctx, 24, 654, 1232, 48, 12);
-  ctx.fillStyle = 'rgba(9,14,40,0.86)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(111,231,255,0.35)';
+  ctx.strokeStyle = 'rgba(111,231,255,0.45)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = '700 19px Georgia, serif';
-  ctx.fillText(state.message, 42, 686);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#8fa3dd';
-  ctx.font = '13px Georgia, serif';
-  ctx.fillText(state.muted ? 'sound off (M)' : 'sound on (M)', 1238, 684);
+  ctx.textAlign = 'center';
+  ctx.fillText(state.message, STAGE.width / 2, STAGE.height - 18);
 }
 
 function drawOverlay(ctx, state) {
@@ -683,12 +591,6 @@ function drawOverlay(ctx, state) {
 export function drawGame(ctx, state, now) {
   drawBackground(ctx, now);
   const geo = mazeGeometry(state.world);
-  roundRect(ctx, MAZE_BOX.x - 8, MAZE_BOX.y - 8, MAZE_BOX.w + 16, MAZE_BOX.h + 16, 14);
-  ctx.fillStyle = 'rgba(7,11,34,0.88)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(232,179,75,0.5)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
   drawFloorAndWalls(ctx, state, geo);
   for (const gate of state.world.gates) drawGate(ctx, state, geo, gate);
   drawExit(ctx, state, geo, now);
@@ -700,28 +602,7 @@ export function drawGame(ctx, state, now) {
   for (const mirror of state.world.mirrors) drawMirror(ctx, geo, mirror, mirror === near, now);
   drawAstronomer(ctx, state, geo, now);
   drawParticles(ctx, state, geo);
-  // Objective banner: lit progress + goal, readable at thumbnail size.
-  {
-    const lit = state.beam.litCount;
-    const total = state.world.receivers.length;
-    const label = state.gatesOpen
-      ? 'ALL LIT — RUN TO THE EXIT!'
-      : `LIGHT THE RECEIVERS  ${'◆'.repeat(lit)}${'◇'.repeat(total - lit)}  ${lit}/${total}`;
-    ctx.font = '700 23px Georgia, serif';
-    const w = ctx.measureText(label).width + 44;
-    const bx = MAZE_BOX.x + (MAZE_BOX.w - w) / 2;
-    roundRect(ctx, bx, MAZE_BOX.y + MAZE_BOX.h - 46, w, 40, 20);
-    ctx.fillStyle = state.gatesOpen ? 'rgba(10,61,36,0.92)' : 'rgba(20,16,52,0.92)';
-    ctx.fill();
-    ctx.strokeStyle = state.gatesOpen ? '#7dffb8' : GOLD;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.fillStyle = state.gatesOpen ? '#baffd6' : '#ffe9a8';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, MAZE_BOX.x + MAZE_BOX.w / 2, MAZE_BOX.y + MAZE_BOX.h - 18);
-  }
+  drawMessageToast(ctx, state);
   drawTopBar(ctx, state);
-  drawSidePanel(ctx, state);
-  drawBottomBar(ctx, state);
   drawOverlay(ctx, state);
 }

@@ -342,7 +342,7 @@ function stageShot(name) {
     // cover shows progress (receivers partly lit) instead of a solved board.
     loadLevel(4);
     solve(['/', '\\', '/', '\\', '\\']);
-    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [5, 8], [7, 8], [7, 9]]);
+    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [4, 8], [5, 8], [5, 9], [6, 9], [7, 9]]);
     state.time = 187; state.moves = 74; state.rotations = 4; state.chartsGot = 3;
     state.world.charts.forEach((chart, i) => { chart.taken = i < 3; });
     state.bankedScore = 3980;
@@ -350,7 +350,7 @@ function stageShot(name) {
   } else if (name === 'grand' || name === 'win') {
     loadLevel(4);
     solve(['/', '\\', '/', '\\', '/']);
-    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [5, 8], [7, 8], [7, 9]]);
+    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [4, 8], [5, 8], [5, 9], [6, 9], [7, 9]]);
     state.time = 231; state.moves = 96; state.rotations = 5; state.chartsGot = 4;
     state.world.charts.forEach((chart, i) => { chart.taken = i < 4; });
     state.bankedScore = 3980;
