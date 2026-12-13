@@ -190,11 +190,12 @@ function drawExit(ctx, state, geo, now) {
   ctx.fillStyle = open ? `rgba(70,230,150,${0.3 + pulse * 0.25})` : 'rgba(120,130,170,0.28)';
   ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
   // Beacon column so the goal reads at thumbnail size.
-  const beamGrad = ctx.createLinearGradient(0, py - cell * 1.6, 0, py + cell);
+  const beaconTop = Math.max(oy, py - cell * 1.6);
+  const beamGrad = ctx.createLinearGradient(0, beaconTop, 0, py + cell);
   beamGrad.addColorStop(0, 'rgba(125,255,184,0)');
   beamGrad.addColorStop(1, open ? 'rgba(125,255,184,0.55)' : 'rgba(170,182,221,0.35)');
   ctx.fillStyle = beamGrad;
-  ctx.fillRect(px + cell * 0.2, py - cell * 1.6, cell * 0.6, cell * 2.6);
+  ctx.fillRect(px + cell * 0.2, beaconTop, cell * 0.6, py + cell - beaconTop);
   ctx.strokeStyle = open ? '#7dffb8' : '#aab6dd';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -219,7 +220,7 @@ function drawExit(ctx, state, geo, now) {
   ctx.moveTo(px + cell * 0.38, py + cell * 0.8);
   ctx.lineTo(px + cell * 0.72, py + cell * 0.34);
   ctx.stroke();
-  const labelY = py - oy < cell * 1.2 ? py + cell * 1.02 : py - cell * 0.34;
+  const labelY = py - oy < cell * 1.2 ? py + cell * 1.08 : py - cell * 0.34;
   ctx.fillStyle = open ? '#0a3d24' : '#232c52';
   roundRect(ctx, px - cell * 0.28, labelY, cell * 1.56, cell * 0.4, 7);
   ctx.fill();
@@ -572,7 +573,7 @@ function drawSidePanel(ctx, state) {
   });
   ctx.fillStyle = '#8fa3dd';
   ctx.font = 'italic 13px Georgia, serif';
-  ctx.fillText(`Par: ${state.level.parRotations} turns · ${formatTime(state.level.parSeconds)}`, x, PANEL.y + 424);
+  ctx.fillText(`Par: ${state.level.parRotations} turn${state.level.parRotations === 1 ? '' : 's'} · ${formatTime(state.level.parSeconds)}`, x, PANEL.y + 414);
 }
 
 function drawBottomBar(ctx, state) {
