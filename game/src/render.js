@@ -90,7 +90,7 @@ function drawHudChip(ctx, x, label, value, accent) {
   ctx.textAlign = 'center';
   ctx.fillText(label, x + 59, 32);
   ctx.fillStyle = INK;
-  ctx.font = '700 21px Georgia, serif';
+  ctx.font = '700 24px Georgia, serif';
   ctx.fillText(value, x + 59, 55);
 }
 
@@ -122,12 +122,12 @@ function drawFloorAndWalls(ctx, state, geo) {
       const tile = world.grid[y][x];
       if (tile === '#') {
         const grad = ctx.createLinearGradient(px, py, px, py + cell);
-        grad.addColorStop(0, '#8a6224');
-        grad.addColorStop(0.5, '#6d4c1c');
-        grad.addColorStop(1, '#4e3613');
+        grad.addColorStop(0, '#54401e');
+        grad.addColorStop(0.5, '#40300f');
+        grad.addColorStop(1, '#2c2009');
         ctx.fillStyle = grad;
         ctx.fillRect(px, py, cell, cell);
-        ctx.strokeStyle = 'rgba(255,214,140,0.5)';
+        ctx.strokeStyle = 'rgba(255,214,140,0.28)';
         ctx.lineWidth = 1;
         ctx.strokeRect(px + 2.5, py + 2.5, cell - 5, cell - 5);
         ctx.fillStyle = 'rgba(255,230,170,0.75)';
@@ -137,10 +137,10 @@ function drawFloorAndWalls(ctx, state, geo) {
           ctx.fill();
         }
       } else {
-        ctx.fillStyle = (x + y) % 2 === 0 ? '#16265a' : '#13204e';
+        ctx.fillStyle = (x + y) % 2 === 0 ? '#21377c' : '#1a2c66';
         ctx.fillRect(px, py, cell, cell);
         if (state.visited.has(`${x},${y}`)) {
-          ctx.fillStyle = 'rgba(232,179,75,0.20)';
+          ctx.fillStyle = 'rgba(255,200,80,0.30)';
           ctx.fillRect(px, py, cell, cell);
         }
         ctx.strokeStyle = 'rgba(111,231,255,0.10)';
@@ -153,7 +153,7 @@ function drawFloorAndWalls(ctx, state, geo) {
   ctx.fillStyle = 'rgba(255,217,122,0.85)';
   for (const step of state.trail) {
     ctx.beginPath();
-    ctx.arc(ox + (step.x + 0.5) * cell, oy + (step.y + 0.5) * cell, 2.4, 0, Math.PI * 2);
+    ctx.arc(ox + (step.x + 0.5) * cell, oy + (step.y + 0.5) * cell, 3.6, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -189,6 +189,17 @@ function drawExit(ctx, state, geo, now) {
   const pulse = 0.5 + 0.5 * Math.sin(now / 280);
   ctx.fillStyle = open ? `rgba(70,230,150,${0.3 + pulse * 0.25})` : 'rgba(120,130,170,0.28)';
   ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+  // Beacon column so the goal reads at thumbnail size.
+  const beamGrad = ctx.createLinearGradient(0, py - cell * 1.6, 0, py + cell);
+  beamGrad.addColorStop(0, 'rgba(125,255,184,0)');
+  beamGrad.addColorStop(1, open ? 'rgba(125,255,184,0.55)' : 'rgba(170,182,221,0.35)');
+  ctx.fillStyle = beamGrad;
+  ctx.fillRect(px + cell * 0.2, py - cell * 1.6, cell * 0.6, cell * 2.6);
+  ctx.strokeStyle = open ? '#7dffb8' : '#aab6dd';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(px + cell / 2, py + cell / 2, cell * (0.52 + pulse * 0.1), 0, Math.PI * 2);
+  ctx.stroke();
   // Telescope dome arch.
   ctx.strokeStyle = open ? '#7dffb8' : '#aab6dd';
   ctx.lineWidth = 3.5;
@@ -208,10 +219,17 @@ function drawExit(ctx, state, geo, now) {
   ctx.moveTo(px + cell * 0.38, py + cell * 0.8);
   ctx.lineTo(px + cell * 0.72, py + cell * 0.34);
   ctx.stroke();
+  const labelY = py - oy < cell * 1.2 ? py + cell * 1.02 : py - cell * 0.34;
+  ctx.fillStyle = open ? '#0a3d24' : '#232c52';
+  roundRect(ctx, px - cell * 0.28, labelY, cell * 1.56, cell * 0.4, 7);
+  ctx.fill();
+  ctx.strokeStyle = open ? '#7dffb8' : '#aab6dd';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.fillStyle = open ? '#baffd6' : '#d7def5';
-  ctx.font = `700 ${Math.max(10, cell * 0.24)}px Georgia, serif`;
+  ctx.font = `700 ${Math.max(15, cell * 0.36)}px Georgia, serif`;
   ctx.textAlign = 'center';
-  ctx.fillText(open ? 'EXIT →' : 'EXIT 🔒', px + cell / 2, py + cell * 0.24);
+  ctx.fillText(open ? 'EXIT →' : 'EXIT 🔒', px + cell / 2, labelY + cell * 0.3);
 }
 
 function drawEmitter(ctx, state, geo, now) {
@@ -250,20 +268,20 @@ function drawMirror(ctx, geo, mirror, selected, now) {
   const cy = oy + (mirror.y + 0.5) * cell;
   ctx.fillStyle = '#241a08';
   ctx.beginPath();
-  ctx.arc(cx, cy, cell * 0.38, 0, Math.PI * 2);
+  ctx.arc(cx, cy, cell * 0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = selected ? CYAN : GOLD;
   ctx.lineWidth = selected ? 4 : 3;
   ctx.stroke();
   const base = mirror.angle === '/' ? -Math.PI / 4 : Math.PI / 4;
   const angle = base + (mirror.spin || 0);
-  const len = cell * 0.34;
+  const len = cell * 0.4;
   const grad = ctx.createLinearGradient(cx - len, cy - len, cx + len, cy + len);
   grad.addColorStop(0, '#eafcff');
   grad.addColorStop(0.5, '#7fd8f2');
   grad.addColorStop(1, '#eafcff');
   ctx.strokeStyle = grad;
-  ctx.lineWidth = cell * 0.13;
+  ctx.lineWidth = cell * 0.17;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(cx - Math.cos(angle) * len, cy - Math.sin(angle) * len);
@@ -312,21 +330,21 @@ function drawPrismAndReceivers(ctx, state, geo, now) {
       ctx.arc(cx, cy, cell * 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = receiver.lit ? '#5fe3a1' : '#54628f';
-    ctx.strokeStyle = receiver.lit ? '#baffd6' : '#93a5d8';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = receiver.lit ? '#5fe3a1' : '#8a6224';
+    ctx.strokeStyle = receiver.lit ? '#eafff2' : '#ffd97a';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(cx, cy - cell * 0.34);
-    ctx.lineTo(cx + cell * 0.2, cy);
-    ctx.lineTo(cx, cy + cell * 0.34);
-    ctx.lineTo(cx - cell * 0.2, cy);
+    ctx.moveTo(cx, cy - cell * 0.44);
+    ctx.lineTo(cx + cell * 0.27, cy);
+    ctx.lineTo(cx, cy + cell * 0.44);
+    ctx.lineTo(cx - cell * 0.27, cy);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = receiver.lit ? '#baffd6' : '#aab6dd';
-    ctx.font = `700 ${Math.max(8, cell * 0.17)}px Georgia, serif`;
+    ctx.font = `700 ${Math.max(10, cell * 0.21)}px Georgia, serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(receiver.lit ? 'LIT ✓' : 'RECEIVER', cx, cy + cell * 0.56);
+    ctx.fillText(receiver.lit ? 'LIT ✓' : 'LIGHT ME', cx, cy + cell * 0.62);
   }
 }
 
@@ -358,9 +376,10 @@ function drawBeam(ctx, state, geo, now) {
   const point = (p) => [ox + (p.x + 0.5) * cell, oy + (p.y + 0.5) * cell];
   ctx.lineCap = 'round';
   for (const [width, style] of [
-    [cell * 0.3, 'rgba(255,190,60,0.22)'],
-    [cell * 0.16, 'rgba(255,226,122,0.55)'],
-    [cell * 0.07, '#fff8d6'],
+    [cell * 0.52, 'rgba(255,170,40,0.20)'],
+    [cell * 0.3, 'rgba(255,210,80,0.55)'],
+    [cell * 0.15, '#fff3b0'],
+    [cell * 0.06, '#ffffff'],
   ]) {
     ctx.strokeStyle = style;
     ctx.lineWidth = width;
@@ -383,7 +402,7 @@ function drawBeam(ctx, state, geo, now) {
     for (let i = 0; i < count; i++) {
       const t = ((now / 420 + i / count) % 1);
       ctx.beginPath();
-      ctx.arc(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 2.6, 0, Math.PI * 2);
+      ctx.arc(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 4, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -403,15 +422,15 @@ function drawAstronomer(ctx, state, geo, now) {
   ctx.arc(cx, cy, cell * 0.95, 0, Math.PI * 2);
   ctx.fill();
   // Cloak.
-  ctx.fillStyle = '#7a2e5a';
+  ctx.fillStyle = '#c23a7e';
   ctx.beginPath();
-  ctx.moveTo(cx, cy - cell * 0.18 - bob);
-  ctx.lineTo(cx + cell * 0.3, cy + cell * 0.42);
-  ctx.lineTo(cx - cell * 0.3, cy + cell * 0.42);
+  ctx.moveTo(cx, cy - cell * 0.2 - bob);
+  ctx.lineTo(cx + cell * 0.42, cy + cell * 0.5);
+  ctx.lineTo(cx - cell * 0.42, cy + cell * 0.5);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 3;
   ctx.stroke();
   // Head and pointed observatory hat.
   ctx.fillStyle = '#f2c99a';
@@ -438,10 +457,16 @@ function drawAstronomer(ctx, state, geo, now) {
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = INK;
-  ctx.font = `700 ${Math.max(8, cell * 0.17)}px Georgia, serif`;
+  ctx.fillStyle = '#7a2e5a';
+  roundRect(ctx, cx - cell * 0.34, cy + cell * 0.52, cell * 0.68, cell * 0.3, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 ${Math.max(11, cell * 0.22)}px Georgia, serif`;
   ctx.textAlign = 'center';
-  ctx.fillText('YOU', cx, cy + cell * 0.62);
+  ctx.fillText('YOU', cx, cy + cell * 0.75);
 }
 
 function drawParticles(ctx, state, geo) {
@@ -521,19 +546,33 @@ function drawSidePanel(ctx, state) {
 
   ctx.fillStyle = GOLD;
   ctx.font = '700 16px Georgia, serif';
-  ctx.fillText('HOW TO PLAY', x, PANEL.y + 436);
-  ctx.fillStyle = '#d7def5';
-  ctx.font = '14.5px Georgia, serif';
-  const controls = [
-    'WASD / arrows — walk the maze',
-    'SPACE or click a mirror — rotate it',
-    'Click a floor tile — walk there',
-    'R restart chamber · P pause · M mute',
+  ctx.fillText('HOW TO PLAY — 3 STEPS', x, PANEL.y + 436);
+  const steps = [
+    ['1', 'WALK', 'WASD / arrows / click'],
+    ['2', 'ROTATE MIRRORS', 'SPACE or click a mirror'],
+    ['3', 'LIGHT ALL → EXIT', 'beam opens the dome'],
   ];
-  controls.forEach((text, i) => ctx.fillText(text, x, PANEL.y + 458 + i * 20));
+  steps.forEach(([num, head, sub], i) => {
+    const sy = PANEL.y + 452 + i * 34;
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.arc(x + 13, sy - 6, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#241a08';
+    ctx.font = '700 16px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(num, x + 13, sy);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 16px Georgia, serif';
+    ctx.fillText(head, x + 36, sy - 2);
+    ctx.fillStyle = '#b9c6ee';
+    ctx.font = '12.5px Georgia, serif';
+    ctx.fillText(sub, x + 36, sy + 13);
+  });
   ctx.fillStyle = '#8fa3dd';
   ctx.font = 'italic 13px Georgia, serif';
-  ctx.fillText(`Par: ${state.level.parRotations} turns · ${formatTime(state.level.parSeconds)}`, x, PANEL.y + 552 - 14);
+  ctx.fillText(`Par: ${state.level.parRotations} turns · ${formatTime(state.level.parSeconds)}`, x, PANEL.y + 424);
 }
 
 function drawBottomBar(ctx, state) {
@@ -545,8 +584,8 @@ function drawBottomBar(ctx, state) {
   ctx.stroke();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = '16px Georgia, serif';
-  ctx.fillText(state.message, 42, 684);
+  ctx.font = '700 19px Georgia, serif';
+  ctx.fillText(state.message, 42, 686);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8fa3dd';
   ctx.font = '13px Georgia, serif';
@@ -585,9 +624,23 @@ function drawOverlay(ctx, state) {
       state.best > 0 ? `Best score so far: ${state.best}` : 'Collect every star chart for an S grade',
     ];
     lines.forEach((line, i) => ctx.fillText(line, 640, y + 128 + i * 30));
+    const steps = [['1', 'WALK'], ['2', 'ROTATE MIRRORS'], ['3', 'LIGHT ALL → EXIT']];
+    steps.forEach(([num, head], i) => {
+      const sx = 640 + (i - 1) * 210;
+      ctx.fillStyle = GOLD;
+      ctx.beginPath();
+      ctx.arc(sx, y + h - 96, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#241a08';
+      ctx.font = '700 20px Georgia, serif';
+      ctx.fillText(num, sx, y + h - 89);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 16px Georgia, serif';
+      ctx.fillText(head, sx, y + h - 62);
+    });
     ctx.fillStyle = '#8dffb0';
     ctx.font = '700 24px Georgia, serif';
-    ctx.fillText('Press ENTER or click to begin', 640, y + h - 42);
+    ctx.fillText('Press ENTER or click to begin', 640, y + h - 28);
   } else if (state.mode === 'clear') {
     ctx.fillStyle = '#8dffb0';
     ctx.font = '700 42px Georgia, serif';
@@ -646,6 +699,26 @@ export function drawGame(ctx, state, now) {
   for (const mirror of state.world.mirrors) drawMirror(ctx, geo, mirror, mirror === near, now);
   drawAstronomer(ctx, state, geo, now);
   drawParticles(ctx, state, geo);
+  // Objective banner: lit progress + goal, readable at thumbnail size.
+  {
+    const lit = state.beam.litCount;
+    const total = state.world.receivers.length;
+    const label = state.gatesOpen
+      ? 'ALL LIT — RUN TO THE EXIT!'
+      : `LIGHT THE RECEIVERS  ${'◆'.repeat(lit)}${'◇'.repeat(total - lit)}  ${lit}/${total}`;
+    ctx.font = '700 23px Georgia, serif';
+    const w = ctx.measureText(label).width + 44;
+    const bx = MAZE_BOX.x + (MAZE_BOX.w - w) / 2;
+    roundRect(ctx, bx, MAZE_BOX.y + MAZE_BOX.h - 46, w, 40, 20);
+    ctx.fillStyle = state.gatesOpen ? 'rgba(10,61,36,0.92)' : 'rgba(20,16,52,0.92)';
+    ctx.fill();
+    ctx.strokeStyle = state.gatesOpen ? '#7dffb8' : GOLD;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = state.gatesOpen ? '#baffd6' : '#ffe9a8';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, MAZE_BOX.x + MAZE_BOX.w / 2, MAZE_BOX.y + MAZE_BOX.h - 18);
+  }
   drawTopBar(ctx, state);
   drawSidePanel(ctx, state);
   drawBottomBar(ctx, state);

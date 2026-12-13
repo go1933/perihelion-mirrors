@@ -19,6 +19,19 @@ Controls: WASD / arrows walk · SPACE or click rotates a mirror ·
 click a floor tile to walk there · keys 1–5 jump to a chamber on the
 title screen · R restart · P pause · M mute.
 
+The loop reads in three steps, on the title screen and in the side
+panel: **1 WALK** the maze, **2 ROTATE MIRRORS** to bend the beam,
+**3 LIGHT ALL → EXIT**. A banner over the maze always shows lit
+progress (`LIGHT THE RECEIVERS ◆◆◇ 2/3`), unlit receivers are marked
+LIGHT ME, and the EXIT dome carries a beacon column so the goal
+reads at thumbnail size.
+
+Screenshots are real renders of the game code at staged, deterministic
+positions (`?shot=cover|first|grand|win` in `game/src/main.js`):
+mirrors already turned, trail already walked, counters already
+earned. The cover is mid-action — Grand Perihelion one mirror turn
+from solved, 3 of 4 receivers lit.
+
 ## Run it
 
 ```sh

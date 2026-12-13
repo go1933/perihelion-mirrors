@@ -338,14 +338,15 @@ function stageShot(name) {
     state.world.charts[0].taken = true;
     state.message = 'Receiver lit — the brass gate swings OPEN. Reach the EXIT dome!';
   } else if (name === 'cover') {
-    loadLevel(1);
-    solve(['/', '/']);
-    walk([[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [5, 2], [5, 3], [4, 3], [4, 4], [5, 4], [5, 5]]);
-    state.time = 84; state.moves = 37; state.rotations = 2; state.chartsGot = 2;
-    state.world.charts[0].taken = true;
-    state.world.charts[3].taken = true;
-    state.bankedScore = 1180;
-    state.message = 'Prism splits the beam — both receivers LIT, gates OPEN. Reach the EXIT dome!';
+    // Mid-action: Grand Perihelion one mirror turn from solved, so the
+    // cover shows progress (receivers partly lit) instead of a solved board.
+    loadLevel(4);
+    solve(['/', '\\', '/', '\\', '\\']);
+    walk([[1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6], [3, 7], [3, 8], [5, 8], [7, 8], [7, 9]]);
+    state.time = 187; state.moves = 74; state.rotations = 4; state.chartsGot = 3;
+    state.world.charts.forEach((chart, i) => { chart.taken = i < 3; });
+    state.bankedScore = 3980;
+    state.message = 'One mirror turn from lighting the last receiver!';
   } else if (name === 'grand' || name === 'win') {
     loadLevel(4);
     solve(['/', '\\', '/', '\\', '/']);
